@@ -45,7 +45,12 @@ async function showPoint(lat,lon){
  if(map){if(pin)pin.setLatLng([lat,lon]);else pin=L.circleMarker([lat,lon],{radius:8,color:'#cf521e',weight:3,fill:false,interactive:false}).addTo(map)}
  pointWeather.hidden=true;pointStatus.textContent='Loading modelled weather…';
  try{
- const res=await fetch('/api/point-weather?'+new URLSearchParams({lat,lon}));if(!res.ok)throw Error();
+ // Request from the visitor first; shared hosting IPs can hit provider limits.
+ const params=new URLSearchParams({latitude:lat.toFixed(4),longitude:lon.toFixed(4),current:'temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation',wind_speed_unit:'kn',timezone:'GMT'});
+ let res;
+ try{res=await fetch('https://api.open-meteo.com/v1/forecast?'+params,{signal:AbortSignal.timeout(12000)})}catch{}
+ if(!res?.ok)res=await fetch('/api/point-weather?'+new URLSearchParams({lat,lon}));
+ if(!res.ok)throw Error();
  const {current:w,current_units:u}=await res.json();if(id!==pointRequest)return;
  pointStatus.textContent='Model time '+w.time.replace('T',' ')+' UTC';
  const fmt=k=>w[k]==null?'—':w[k]+' '+u[k];
