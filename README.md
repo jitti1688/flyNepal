@@ -4,3 +4,5 @@ Historical airways: FlightGear fgdata/Navaids/awy.dat.gz, Robin A. Peel, October
 Download the map data at /airways.json and the airway license at /COPYING-airways.txt.
 Clipping boundary: VATSIM VAT-Spy Data Project, CC BY-SA 4.0, https://github.com/vatsimnetwork/vatspy-data-project . The boundary represents simulation airspace.
 Run with Node 22 or newer: node server.mjs
+
+Province basemap: Survey Department of Nepal via geoBoundaries gbOpen NPL ADM1, CC BY 3.0 IGO (https://creativecommons.org/licenses/by/3.0/igo/). Commercial denotes scheduled service in OurAirports. Unscheduled facilities without a documented type are grouped under Other.

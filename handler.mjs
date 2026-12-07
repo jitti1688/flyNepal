@@ -9,6 +9,7 @@ const cache=new Map();
 export default {async fetch(request){
  const url=new URL(request.url);
  if(url.pathname==='/')return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8'}});
+ if(url.pathname==='/provinces.json')return new Response(readFileSync('provinces.json'),{headers:{'Content-Type':'application/geo+json','Cache-Control':'public, max-age=86400'}});
  if(url.pathname==='/sources')return new Response(readFileSync('README.md','utf8'),{headers:{'Content-Type':'text/plain; charset=utf-8'}});
  if(url.pathname==='/COPYING-airways.txt')return new Response(readFileSync('COPYING-airways.txt'));
  if(url.pathname==='/airways.json')return Response.json(airways);

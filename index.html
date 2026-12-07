@@ -1,22 +1,40 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FlyNepal · Airport weather</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui;color:#173844;background:#f3f6f5}header{height:68px;display:flex;align-items:center;gap:25px;padding:0 5%;background:#103b49;color:white}header strong{font-size:27px}main{display:grid;grid-template-columns:2fr minmax(310px,1fr);min-height:calc(100vh - 68px)}#map{min-height:530px;background:#dbe6e4}aside{padding:clamp(20px,3vw,50px)}h1{line-height:1.12;margin:12px 0 30px}label,dt{display:block;font-weight:650}select,button{font:inherit;padding:10px;border:1px solid #9aaeb1;border-radius:5px;background:white}select{width:100%;margin-top:6px}button{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;padding:18px;border-left:3px solid #168075}small,a{color:#375761}#status{min-height:24px}@media(max-width:760px){main{display:flex;flex-direction:column}#map{min-height:0;height:46vh}aside{padding:20px}header{gap:14px}}.route-label{font:600 10px system-ui;padding:0 3px;color:#603774;pointer-events:none}</style>
-<header><strong>FlyNepal</strong><span>Nepal aviation map</span></header><main><div id="map" aria-label="Map of Nepal airports"></div><aside><p><strong>Historical airways · October 2013</strong><br><small>Kathmandu FIR · Educational use only. <a href="/sources">Data sources</a></small></p><label for="airport">Airport</label><select id="airport"></select><h1 id="name"></h1><h2>METAR / SPECI</h2><p id="status" role="status"></p><pre id="raw" hidden></pre><button id="refresh">Refresh report</button><p><small>Observation times are UTC. Reports are shown as issued by the station.</small></p><p><a href="https://aviationweather.gov/data/metar/">NOAA Aviation Weather Center</a> · <a href="https://ourairports.com/countries/NP/">OurAirports</a></p></aside></main>
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui;color:#173844;background:#f3f6f5}header{height:68px;display:flex;align-items:center;gap:25px;padding:0 5%;background:#103b49;color:white}header strong{font-size:27px}main{display:grid;grid-template-columns:2fr minmax(310px,1fr);min-height:calc(100vh - 68px)}#map{min-height:530px;background:#dbe6e4}aside{padding:clamp(20px,3vw,50px)}h1{line-height:1.12;margin:12px 0 30px}label,dt{display:block;font-weight:650}select,button{font:inherit;padding:10px;border:1px solid #9aaeb1;border-radius:5px;background:white}select{width:100%;margin-top:6px}button{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;padding:18px;border-left:3px solid #168075}small,a{color:#375761}#status{min-height:24px}@media(max-width:760px){main{display:flex;flex-direction:column}#map{min-height:0;height:46vh}aside{padding:20px}header{gap:14px}}.route-label{font:600 10px system-ui;padding:0 3px;color:#603774;pointer-events:none}#layers .leaflet-control{float:none;margin:0;width:100%;box-sizing:border-box}#layers label{font-weight:400}.apt{font:bold 18px/18px system-ui;text-align:center;text-shadow:0 0 3px white}.leaflet-container{background:#e9eff1}#layers{margin-bottom:16px}</style>
+<header><strong>FlyNepal</strong><span>Nepal aviation map</span></header><main><div id="map" aria-label="Map of Nepal airports"></div><aside><div id="layers"></div><p><strong>Historical airways · October 2013</strong><br><small>Kathmandu FIR · Educational use only. <a href="/sources">Data sources</a></small></p><label for="airport">Airport</label><select id="airport"></select><h1 id="name"></h1><h2>METAR / SPECI</h2><p id="status" role="status"></p><pre id="raw" hidden></pre><button id="refresh">Refresh report</button><p><small>Observation times are UTC. Reports are shown as issued by the station.</small></p><p><a href="https://aviationweather.gov/data/metar/">NOAA Aviation Weather Center</a> · <a href="https://ourairports.com/countries/NP/">OurAirports</a></p></aside></main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
 const stations=STATIONS;
 const field=document.querySelector('#airport'),statusBox=document.querySelector('#status'),raw=document.querySelector('#raw');
 let map,request=0;
 for(const [id,name] of stations)field.add(new Option(id+' · '+name,id));
-if(window.L){map=L.map('map').setView([28.2,84],7);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:18}).addTo(map);
+if(window.L){map=L.map('map').setView([28.2,84],7);const roads=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:18});
+map.createPane('provinceBase').style.zIndex=250;
+const borders=L.geoJSON(null,{pane:'provinceBase',interactive:false,style:{color:'#72888b',weight:1,fillColor:'#fafaf4',fillOpacity:1},attribution:'Survey Department of Nepal via <a href="https://www.geoboundaries.org/">geoBoundaries</a> (CC BY 3.0 IGO)'}).addTo(map);
+fetch('/provinces.json').then(r=>r.json()).then(d=>borders.addData(d)).catch(()=>{map.removeLayer(borders);roads.addTo(map)});
 // Segments are clipped to the Kathmandu FIR before publication.
 const routes=L.layerGroup().addTo(map);
 for(const [name,start,end,lat1,lon1,lat2,lon2] of AIRWAYS){
  const line=L.polyline([[lat1,lon1],[lat2,lon2]],{color:'#744693',weight:2}).addTo(routes);
  line.bindTooltip(name,{permanent:true,direction:'center',className:'route-label'}).bindPopup(name+' · '+start+' – '+end+' · October 2013');
 }
-L.control.layers(null,{'Historical airways (2013)':routes}).addTo(map);
-const points=[];for(const [id,name,lat,lon] of stations){points.push([lat,lon]);L.circleMarker([lat,lon],{radius:7,color:'#fff',weight:2,fillColor:'#006d72',fillOpacity:1}).addTo(map).bindTooltip(id+' · '+name).on('click',()=>{field.value=id;report()})}map.fitBounds(points,{padding:[30,30]})}
+const kinds={commercial:['✈','Commercial airports','#075b85'],private:['◆','Private airports','#973269'],strip:['▲','Airstrips','#a6510c'],heliport:['Ⓗ','Heliports','#28644e'],other:['●','Other / unclassified airports','#55596c'],closed:['×','Closed airports','#6d7172']};
+const groups={}, overlays={'Historical airways (2013)':routes},points=[];
+for(const [type,[symbol,title,color]] of Object.entries(kinds)){
+ const group=L.layerGroup();groups[type]=group;if(type!=='closed')group.addTo(map);
+ const count=stations.filter(s=>(s[4]||'other')===type).length;
+ overlays['<span style="color:'+color+'">'+symbol+'</span> '+title+' ('+count+')']=group;
+}
+for(const [id,name,lat,lon,type='other'] of stations){
+ const [symbol,title,color]=kinds[type],el=document.createElement('span');
+ el.textContent=symbol;el.style.color=color;
+ const marker=L.marker([lat,lon],{title:name,icon:L.divIcon({className:'apt',html:el,iconSize:[18,18]})}).addTo(groups[type]);
+ const tip=document.createElement('span');tip.textContent=id+' · '+name+' · '+title;
+ marker.bindTooltip(tip).on('click',()=>{field.value=id;report()});points.push([lat,lon]);
+}
+const control=L.control.layers({'Country and provinces':borders,'OpenStreetMap streets':roads},overlays,{collapsed:false}).addTo(map);
+document.querySelector('#layers').append(control.getContainer());L.control.scale({imperial:false}).addTo(map);
+map.fitBounds(points,{padding:[30,30]});map.airportGroups=groups}
 async function report(){const n=++request,id=field.value;document.querySelector('#name').textContent=stations.find(s=>s[0]===id)[1];raw.hidden=true;if(!/^VN[A-Z]{2}$/.test(id)){statusBox.textContent='No ICAO reporting code available.';return}statusBox.textContent='Checking for observations…';
 try{const response=await fetch('/api/metar?station='+id);if(!response.ok)throw Error();const r=await response.json();if(n!==request)return;if(!r){statusBox.textContent='No observation returned for the past 6 hours.';return}statusBox.textContent='Observed '+new Date(r.obsTime*1000).toISOString().slice(0,16).replace('T',' ')+' UTC';raw.textContent=r.rawOb;raw.hidden=false}catch{if(n===request)statusBox.textContent='Weather service unavailable. Please try again.'}}
-field.value='VNKT';field.onchange=()=>{const s=stations.find(x=>x[0]===field.value);if(map)map.setView(s.slice(2),9);report()};document.querySelector('#refresh').onclick=report;report();setInterval(report,300000);
+field.value='VNKT';field.onchange=()=>{const s=stations.find(x=>x[0]===field.value);if(map){map.airportGroups[s[4]||'other'].addTo(map);map.setView([s[2],s[3]],9)}report()};document.querySelector('#refresh').onclick=report;report();setInterval(report,300000);
 </script></html>
