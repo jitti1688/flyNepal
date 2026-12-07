@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: flynepal
+    runtime: node
+    plan: free
+    buildCommand: python3 update_airports.py
+    startCommand: node server.mjs
