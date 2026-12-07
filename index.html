@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FlyNepal · Airport weather</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui;color:#173844;background:#f3f6f5}header{height:68px;display:flex;align-items:center;gap:25px;padding:0 5%;background:#103b49;color:white}header strong{font-size:27px}main{display:grid;grid-template-columns:2fr minmax(310px,1fr);min-height:calc(100vh - 68px)}#map{min-height:530px;background:#dbe6e4}aside{padding:clamp(20px,3vw,50px)}h1{line-height:1.12;margin:12px 0 30px}label,dt{display:block;font-weight:650}select,button{font:inherit;padding:10px;border:1px solid #9aaeb1;border-radius:5px;background:white}select{width:100%;margin-top:6px}button{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;padding:18px;border-left:3px solid #168075}small,a{color:#375761}#status{min-height:24px}@media(max-width:760px){main{display:flex;flex-direction:column}#map{min-height:0;height:46vh}aside{padding:20px}header{gap:14px}}.route-label{font:600 10px system-ui;padding:0 3px;color:#603774;pointer-events:none}#layers .leaflet-control{float:none;margin:0;width:100%;box-sizing:border-box}#layers label{font-weight:400}.apt{font:bold 18px/18px system-ui;text-align:center;text-shadow:0 0 3px white}.leaflet-container{background:#e9eff1}#layers{margin-bottom:16px}fieldset{margin:18px 0;padding:10px;border:1px solid #a7babc}#coords input{display:block;width:100%;padding:7px;box-sizing:border-box}#coords button{margin-top:10px}</style>
-<header><strong>FlyNepal</strong><span>Nepal aviation map</span></header><main><div id="map" aria-label="Map of Nepal airports"></div><aside><div id="layers"></div><p><strong>Historical airways · October 2013</strong><br><small>Kathmandu FIR · Educational use only. <a href="/sources">Data sources</a></small></p><fieldset><legend>Weather source</legend><label><input type="radio" name="mode" value="airport" checked> Airport METAR / SPECI</label><label><input type="radio" name="mode" value="location"> Weather at a location</label></fieldset><section id="stationPanel"><label for="airport">Airport</label><select id="airport"></select><h1 id="name"></h1><h2>METAR / SPECI</h2><p id="status" role="status"></p><pre id="raw" hidden></pre><button id="refresh">Refresh report</button><p><small>Observation times are UTC. Reports are shown as issued by the station.</small></p></section><section id="locationPanel" hidden><h2>Weather at a location</h2><p>Click the map or enter coordinates.</p><form id="coords"><label>Latitude <input name="lat" type="number" step="any" min="-90" max="90" required></label><label>Longitude <input name="lon" type="number" step="any" min="-180" max="180" required></label><button>Show weather</button></form><p id="pointStatus" role="status"></p><pre id="pointWeather" hidden></pre><small>Modelled conditions from <a href="https://open-meteo.com/">Open-Meteo</a> or <a href="https://api.met.no/">MET Norway</a> (CC BY 4.0). Wind direction is in degrees true.</small></section><p><a href="https://aviationweather.gov/data/metar/">NOAA Aviation Weather Center</a> · <a href="https://ourairports.com/countries/NP/">OurAirports</a></p></aside></main>
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui;color:#173844;background:#f3f6f5}header{height:68px;display:flex;align-items:center;gap:25px;padding:0 5%;background:#103b49;color:white}header strong{font-size:27px}main{display:grid;grid-template-columns:2fr minmax(310px,1fr);min-height:calc(100vh - 68px)}#map{min-height:530px;background:#dbe6e4}aside{padding:clamp(20px,3vw,50px)}h1{line-height:1.12;margin:12px 0 30px}label,dt{display:block;font-weight:650}select,button{font:inherit;padding:10px;border:1px solid #9aaeb1;border-radius:5px;background:white}select{width:100%;margin-top:6px}button{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;padding:18px;border-left:3px solid #168075}small,a{color:#375761}#status{min-height:24px}@media(max-width:760px){main{display:flex;flex-direction:column}#map{min-height:0;height:46vh}aside{padding:20px}header{gap:14px}}.route-label{font:600 10px system-ui;padding:0 3px;color:#603774;pointer-events:none}#layers .leaflet-control{float:none;margin:0;width:100%;box-sizing:border-box}#layers label{font-weight:400}.apt{font:bold 18px/18px system-ui;text-align:center;text-shadow:0 0 3px white}.leaflet-container{background:#e9eff1}#layers{margin-bottom:16px}fieldset{margin:18px 0;padding:10px;border:1px solid #a7babc}#coords input{display:block;width:100%;padding:7px;box-sizing:border-box}#coords button{margin-top:10px}footer{text-align:right;padding:8px 22px;background:#103b49;color:white;font-size:14px}.wxpin{border-radius:4px;color:white;background:#174f90;font:bold 11px/19px system-ui;text-align:center;border:1px solid white}.wxpin.station{background:#00785d}</style>
+<header><strong>FlyNepal</strong><span>Nepal aviation map</span></header><main><div id="map" aria-label="Map of Nepal airports"></div><aside><div id="layers"></div><p><small>Kathmandu FIR · Airway data: October 2013. OpenNav waypoint cycle unspecified. <a href="/sources">Data sources</a></small></p><section id="stationPanel"><label for="airport">Airport</label><select id="airport"></select><h1 id="name"></h1><h2>METAR / SPECI</h2><p id="status" role="status"></p><pre id="raw" hidden></pre><button id="refresh">Refresh report</button><p><small>Observation times are UTC. Reports are shown as issued by the station.</small></p></section><p><a href="https://aviationweather.gov/data/metar/">NOAA Aviation Weather Center</a> · <a href="https://ourairports.com/countries/NP/">OurAirports</a></p></aside></main><footer>For educational purposes only.<br>Developed by: JG</footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
-const stations=STATIONS;
+const stations=STATIONS.filter(s=>!['strip','private'].includes(s[4]));
 const field=document.querySelector('#airport'),statusBox=document.querySelector('#status'),raw=document.querySelector('#raw');
 let map,request=0;
 for(const [id,name] of stations)field.add(new Option(id+' · '+name,id));
@@ -17,8 +17,8 @@ for(const [name,start,end,lat1,lon1,lat2,lon2] of AIRWAYS){
  const line=L.polyline([[lat1,lon1],[lat2,lon2]],{color:'#744693',weight:2}).addTo(routes);
  line.bindTooltip(name,{permanent:true,direction:'center',className:'route-label'}).bindPopup(name+' · '+start+' – '+end+' · October 2013');
 }
-const kinds={commercial:['✈','Commercial airports','#075b85'],private:['◆','Private airports','#973269'],strip:['▲','Airstrips','#a6510c'],heliport:['Ⓗ','Heliports','#28644e'],other:['●','Other / unclassified airports','#55596c'],closed:['×','Closed airports','#6d7172']};
-const groups={}, overlays={'Historical airways (2013)':routes},points=[];
+const kinds={commercial:['✈','Commercial airports','#075b85'],heliport:['Ⓗ','Heliports','#28644e'],other:['●','Other / unclassified airports','#55596c'],closed:['×','Closed airports','#6d7172']};
+const groups={}, overlays={'Airways (Data 2013) + OpenNav waypoints':routes},points=[];
 for(const [type,[symbol,title,color]] of Object.entries(kinds)){
  const group=L.layerGroup();groups[type]=group;if(type!=='closed')group.addTo(map);
  const count=stations.filter(s=>(s[4]||'other')===type).length;
@@ -29,47 +29,50 @@ for(const [id,name,lat,lon,type='other'] of stations){
  el.textContent=symbol;el.style.color=color;
  const marker=L.marker([lat,lon],{title:name,icon:L.divIcon({className:'apt',html:el,iconSize:[18,18]})}).addTo(groups[type]);
  const tip=document.createElement('span');tip.textContent=id+' · '+name+' · '+title;
- marker.bindTooltip(tip).on('click',()=>{if(locationMode())showPoint(lat,lon);else{field.value=id;report()}});points.push([lat,lon]);
+ marker.bindTooltip(tip).on('click',()=>{field.value=id;report()});points.push([lat,lon]);
 }
-const fixes=L.layerGroup().addTo(map);overlays['△ OpenNav waypoints']=fixes;
+const fixes=L.layerGroup().addTo(routes);
 fetch('/api/opennav').then(r=>r.json()).then(rows=>{
  for(const r of rows.filter(p=>p.kind==='waypoint')){
   const link=document.createElement('a');link.href=r.source_url;link.textContent=r.ident+' · OpenNav';link.target='_blank';link.rel='noopener';
   L.marker([r.latitude,r.longitude],{title:r.ident,icon:L.divIcon({className:'apt',html:'△',iconSize:[18,18]})}).bindTooltip(r.ident).bindPopup(link).addTo(fixes);
  }
-}).catch(()=>control.removeLayer(fixes));
+}).catch(()=>routes.removeLayer(fixes));
+const metars=L.layerGroup(),weather=L.layerGroup();
+overlays['Airport METAR / SPECI']=metars;overlays['Weather Stations']=weather;
+function wxMarker(lat,lon,title,symbol,css,group){
+ return L.marker([lat,lon],{title,zIndexOffset:800,icon:L.divIcon({className:'wxpin '+css,html:symbol,iconSize:[24,20],iconAnchor:[-5,22]})}).bindTooltip(title).addTo(group);
+}
+// DHM station identifiers link to the agency's observation pages.
+for(const [code,name,lat,lon] of [
+ [367,'Khumaltar',27.65175,85.32577],[885,'Jumleti, Pokhara',28.284297943,83.9853439],
+ [465,'Dhankuta',26.98321944,87.34595556],[598,'Jumla Airport',29.27396667,82.19415],
+ [758,'Pokhara Airport',28.188621,84.0169252],[765,'Malepatan, Pokhara',28.21849444,83.9742]
+]){
+ const popup=document.createElement('div'),link=document.createElement('a');
+ link.href='https://dhm.gov.np/hydrology/rainfallSingle/'+code;link.target='_blank';link.rel='noopener';link.textContent='View DHM rainfall observations';
+ popup.append(name+' · DHM '+code,document.createElement('br'),link);
+ wxMarker(lat,lon,name,'WX','station',weather).bindPopup(popup);
+}
+const message=document.createElement('small');document.querySelector('#layers').after(message);
+async function loadReports(){
+ try{
+ const res=await fetch('/api/reporting-airports');if(!res.ok)throw Error();
+ const rows=await res.json();metars.clearLayers();
+ for(const r of rows){
+  const s=stations.find(a=>a[0]===r.icaoId);if(!s)continue;
+  const popup=document.createElement('div');popup.textContent=r.rawOb;
+  wxMarker(s[2],s[3],s[0]+' · '+s[1],'M','',metars).bindPopup(popup).on('click',()=>{field.value=s[0];report()});
+ }
+ message.textContent=map.hasLayer(metars)?metars.getLayers().length+' reporting airport(s) in the past 6 hours.':'';
+ }catch{if(map.hasLayer(metars))message.textContent='Could not refresh reporting airports.'}
+}
+map.on('overlayadd',e=>{if(e.layer===metars)loadReports()});map.on('overlayremove',e=>{if(e.layer===metars)message.textContent=''});
+setInterval(()=>{if(map.hasLayer(metars))loadReports()},300000);
 const control=L.control.layers({'Country and provinces':borders,'OpenStreetMap streets':roads},overlays,{collapsed:false}).addTo(map);
 document.querySelector('#layers').append(control.getContainer());L.control.scale({imperial:false}).addTo(map);
 map.fitBounds(points,{padding:[30,30]});map.airportGroups=groups}
 async function report(){const n=++request,id=field.value;document.querySelector('#name').textContent=stations.find(s=>s[0]===id)[1];raw.hidden=true;if(!/^VN[A-Z]{2}$/.test(id)){statusBox.textContent='No ICAO reporting code available.';return}statusBox.textContent='Checking for observations…';
 try{const response=await fetch('/api/metar?station='+id);if(!response.ok)throw Error();const r=await response.json();if(n!==request)return;if(!r){statusBox.textContent='No observation returned for the past 6 hours.';return}statusBox.textContent='Observed '+new Date(r.obsTime*1000).toISOString().slice(0,16).replace('T',' ')+' UTC';raw.textContent=r.rawOb;raw.hidden=false}catch{if(n===request)statusBox.textContent='Weather service unavailable. Please try again.'}}
-const form=document.querySelector('#coords'),pointStatus=document.querySelector('#pointStatus'),pointWeather=document.querySelector('#pointWeather');
-const locationMode=()=>document.querySelector('input[name=mode]:checked').value==='location';
-let pin,pointRequest=0;
-async function showPoint(lat,lon){
- const id=++pointRequest;
- form.elements.lat.value=lat.toFixed(4);form.elements.lon.value=lon.toFixed(4);
- if(map){if(pin)pin.setLatLng([lat,lon]);else pin=L.circleMarker([lat,lon],{radius:8,color:'#cf521e',weight:3,fill:false,interactive:false}).addTo(map)}
- pointWeather.hidden=true;pointStatus.textContent='Loading modelled weather…';
- try{
- // Request from the visitor first; shared hosting IPs can hit provider limits.
- const params=new URLSearchParams({latitude:lat.toFixed(4),longitude:lon.toFixed(4),current:'temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation',wind_speed_unit:'kn',timezone:'GMT'});
- let res;
- try{res=await fetch('https://api.open-meteo.com/v1/forecast?'+params,{signal:AbortSignal.timeout(12000)})}catch{}
- if(!res?.ok)res=await fetch('/api/point-weather?'+new URLSearchParams({lat,lon}));
- if(!res.ok)throw Error();
- const {current:w,current_units:u,source='Open-Meteo'}=await res.json();if(id!==pointRequest)return;
- pointStatus.textContent=source+' · Model time '+w.time.replace('T',' ')+' UTC';
- const fmt=k=>w[k]==null?'—':w[k]+' '+u[k];
- pointWeather.textContent=['Temperature: '+fmt('temperature_2m'),'Humidity: '+fmt('relative_humidity_2m'),'Wind at 10 m: '+fmt('wind_direction_10m')+' / '+fmt('wind_speed_10m'),'Cloud cover: '+fmt('cloud_cover'),'Precipitation: '+fmt('precipitation')].join('\n');pointWeather.hidden=false;
- }catch{if(id===pointRequest)pointStatus.textContent='Location weather unavailable. Please try again.'}
-}
-form.onsubmit=e=>{e.preventDefault();const lat=form.elements.lat.valueAsNumber,lon=form.elements.lon.valueAsNumber;if(map)map.panTo([lat,lon]);showPoint(lat,lon)};
-if(map)map.on('click',e=>{if(locationMode())showPoint(e.latlng.lat,e.latlng.wrap().lng)});
-for(const radio of document.querySelectorAll('input[name=mode]'))radio.onchange=()=>{
- const location=locationMode();document.querySelector('#stationPanel').hidden=location;document.querySelector('#locationPanel').hidden=!location;
- if(location){const s=stations.find(x=>x[0]===field.value);showPoint(form.elements.lat.value===''?s[2]:form.elements.lat.valueAsNumber,form.elements.lon.value===''?s[3]:form.elements.lon.valueAsNumber)}
- else {++pointRequest;if(pin){pin.remove();pin=null}report()}
-};
-field.value='VNKT';field.onchange=()=>{const s=stations.find(x=>x[0]===field.value);if(map){map.airportGroups[s[4]||'other'].addTo(map);map.setView([s[2],s[3]],9)}report()};document.querySelector('#refresh').onclick=report;report();setInterval(()=>{if(!locationMode())report()},300000);
+field.value='VNKT';field.onchange=()=>{const s=stations.find(x=>x[0]===field.value);if(map){map.airportGroups[s[4]||'other'].addTo(map);map.setView([s[2],s[3]],9)}report()};document.querySelector('#refresh').onclick=report;report();setInterval(report,300000);
 </script></html>
