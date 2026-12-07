@@ -7,7 +7,7 @@ def category(row):
     name=row['name'].lower()
     if row['type'] in ('closed', 'heliport'):
         return row['type']
-    if row['scheduled_service']=='yes':
+    if row['scheduled_service'].strip().lower() in ('1', 'yes', 'true'):
         return 'commercial'
     # An unscheduled airport is not necessarily private.
     if 'private' in name:
