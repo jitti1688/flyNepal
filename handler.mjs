@@ -13,6 +13,16 @@ export default {async fetch(request){
  if(url.pathname==='/sources')return new Response(readFileSync('README.md','utf8'),{headers:{'Content-Type':'text/plain; charset=utf-8'}});
  if(url.pathname==='/COPYING-airways.txt')return new Response(readFileSync('COPYING-airways.txt'));
  if(url.pathname==='/airways.json')return Response.json(airways);
+ if(url.pathname==='/api/point-weather'){
+  const lat=url.searchParams.get('lat'),lon=url.searchParams.get('lon');
+  if(!lat?.trim()||!lon?.trim()||!Number.isFinite(+lat)||!Number.isFinite(+lon)||Math.abs(+lat)>90||Math.abs(+lon)>180)return new Response('Invalid coordinates',{status:400});
+  const params=new URLSearchParams({latitude:(+lat).toFixed(4),longitude:(+lon).toFixed(4),current:'temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation',wind_speed_unit:'kn',timezone:'GMT'});
+  try{
+   const result=await fetch('https://api.open-meteo.com/v1/forecast?'+params,{signal:AbortSignal.timeout(15000)});
+   if(!result.ok)throw Error();
+   return Response.json(await result.json(),{headers:{'Cache-Control':'public, max-age=300'}});
+  }catch{return new Response('Location weather unavailable',{status:502})}
+ }
  if(url.pathname!=='/api/metar')return new Response('Not found',{status:404});
  const id=url.searchParams.get('station');
  if(!ids.includes(id))return new Response('Unknown station',{status:400});
