@@ -33,11 +33,24 @@
  const prefs=read('fly-map')||{};
  const panel=document.querySelector('#layerControl,#layers');
  const key=i=>(i.getAttribute('aria-label')||i.closest('label')?.textContent||i.id).trim().replace(/\s*\(\d+\)\s*$/,'');
+ // Leaflet rebuilds its input elements when a layer changes. Capture the user
+ // action before its handler runs, and ignore our own restoration clicks.
+ let restoring=false;
  function restore(){
-  for(const i of panel.querySelectorAll('input')){const value=prefs[key(i)];if(typeof value==='boolean'&&i.checked!==value&&(i.type!=='radio'||value))i.click()}
+  restoring=true;
+  try{
+   for(const i of panel.querySelectorAll('input')){
+    const value=prefs[key(i)];
+    if(typeof value==='boolean'&&i.checked!==value&&(i.type!=='radio'||value))i.click();
+   }
+  }finally{restoring=false}
  }
+ panel.addEventListener('click',e=>{
+  if(restoring||!e.target.matches('input'))return;
+  if(e.target.type==='radio')for(const r of panel.querySelectorAll('input[type=radio]'))prefs[key(r)]=r.checked;
+  prefs[key(e.target)]=e.target.checked;save('fly-map',prefs);
+ },true);
  restore();new MutationObserver(restore).observe(panel,{childList:true,subtree:true});
- panel.addEventListener('change',()=>{for(const i of panel.querySelectorAll('input'))prefs[key(i)]=i.checked;save('fly-map',prefs)});
  const wind=document.querySelector('.wind-card');
  if(wind){
   for(const i of wind.querySelectorAll('input'))if(typeof prefs[key(i)]==='boolean'&&i.checked!==prefs[key(i)])i.click();
