@@ -25,8 +25,8 @@ Path('airports.json').write_text(json.dumps(airports))
 print(f'Loaded {len(airports)} Nepal airports')
 
 # Cache province polygons at deployment so the boundary basemap works without tiles.
-with urlopen('https://www.geoboundaries.org/api/current/gbOpen/NPL/ADM1/',timeout=45) as response:
-    url=json.load(response)['simplifiedGeometryGeoJSON']
+# GitHub's media endpoint serves the actual GeoJSON for Git LFS files.
+url='https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/main/releaseData/gbOpen/NPL/ADM1/geoBoundaries-NPL-ADM1_simplified.geojson'
 with urlopen(url,timeout=60) as response:
     provinces=json.load(response)
 if len(provinces['features'])!=7:
