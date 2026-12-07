@@ -1,24 +1,28 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FlyNepal · Airport weather</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui;color:#173844;background:#f3f6f5}header{height:68px;display:flex;align-items:center;gap:25px;padding:0 5%;background:#103b49;color:white}header strong{font-size:27px}main{display:grid;grid-template-columns:2fr minmax(310px,1fr);min-height:calc(100vh - 68px)}#map{min-height:530px;background:#dbe6e4}aside{padding:clamp(20px,3vw,50px)}h1{line-height:1.12;margin:12px 0 30px}label,dt{display:block;font-weight:650}select,button{font:inherit;padding:10px;border:1px solid #9aaeb1;border-radius:5px;background:white}select{width:100%;margin-top:6px}button{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;padding:18px;border-left:3px solid #168075}small,a{color:#375761}#status{min-height:24px}@media(max-width:760px){main{display:flex;flex-direction:column}#map{min-height:0;height:46vh}aside{padding:20px}header{gap:14px}}.route-label{font:600 10px system-ui;padding:0 3px;color:#603774;pointer-events:none}#layers .leaflet-control{float:none;margin:0;width:100%;box-sizing:border-box}#layers label{font-weight:400}.apt{font:bold 18px/18px system-ui;text-align:center;text-shadow:0 0 3px white}.leaflet-container{background:#e9eff1}#layers{margin-bottom:16px}fieldset{margin:18px 0;padding:10px;border:1px solid #a7babc}#coords input{display:block;width:100%;padding:7px;box-sizing:border-box}#coords button{margin-top:10px}footer{text-align:right;padding:8px 22px;background:#103b49;color:white;font-size:14px}.wxpin{border-radius:4px;color:white;background:#174f90;font:bold 11px/19px system-ui;text-align:center;border:1px solid white}.wxpin.station{background:#00785d}</style>
-<header><strong>FlyNepal</strong><span>Nepal aviation map</span></header><main><div id="map" aria-label="Map of Nepal airports"></div><aside><div id="layers"></div><p><small>Kathmandu FIR · Airway data: October 2013. OpenNav waypoint cycle unspecified. <a href="/sources">Data sources</a></small></p><section id="stationPanel"><label for="airport">Airport</label><select id="airport"></select><h1 id="name"></h1><h2>METAR / SPECI</h2><p id="status" role="status"></p><pre id="raw" hidden></pre><button id="refresh">Refresh report</button><p><small>Observation times are UTC. Reports are shown as issued by the station.</small></p></section><p><a href="https://aviationweather.gov/data/metar/">NOAA Aviation Weather Center</a> · <a href="https://ourairports.com/countries/NP/">OurAirports</a></p></aside></main><footer>For educational purposes only.<br>Developed by: JG</footer>
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui;color:#173844;background:#f3f6f5}header{height:68px;display:flex;align-items:center;gap:25px;padding:0 5%;background:#103b49;color:white}header strong{font-size:27px}main{display:grid;grid-template-columns:2fr minmax(310px,1fr);min-height:calc(100vh - 68px)}#map{min-height:530px;background:#dbe6e4}aside{padding:clamp(20px,3vw,50px)}h1{line-height:1.12;margin:12px 0 30px}label,dt{display:block;font-weight:650}select,button{font:inherit;padding:10px;border:1px solid #9aaeb1;border-radius:5px;background:white}select{width:100%;margin-top:6px}button{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;padding:18px;border-left:3px solid #168075}small,a{color:#375761}#status{min-height:24px}@media(max-width:760px){main{display:flex;flex-direction:column}#map{min-height:0;height:46vh}aside{padding:20px}header{gap:14px}}.route-label{font:600 10px system-ui;padding:0 3px;color:#603774;pointer-events:none}#layers .leaflet-control{float:none;margin:0;width:100%;box-sizing:border-box}#layers label{font-weight:400}.apt{font:bold 18px/18px system-ui;text-align:center;text-shadow:0 0 3px white}.leaflet-container{background:#e9eff1}#layers{margin-bottom:16px}fieldset{margin:18px 0;padding:10px;border:1px solid #a7babc}#coords input{display:block;width:100%;padding:7px;box-sizing:border-box}#coords button{margin-top:10px}footer{text-align:right;padding:8px 22px;background:#103b49;color:white;font-size:14px}.wxpin{border-radius:4px;color:white;background:#174f90;font:bold 11px/19px system-ui;text-align:center;border:1px solid white}.wxpin.station{background:#00785d}*{box-sizing:border-box}body{margin:0;color:#183247;font:16px system-ui;background:#eff5f6}header{padding:14px 24px;background:#123846;color:white;font-size:24px;font-weight:700}small{font-size:13px;font-weight:400}main{display:grid;grid-template-columns:1fr 340px;height:calc(100dvh - 114px)}aside{padding:20px;overflow:auto}h2{font-size:17px}select{width:100%;padding:10px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:12px;border-radius:6px}a{color:#096679} @media(max-width:700px){main{display:flex;flex-direction:column;height:auto}#map{height:52dvh}aside{overflow:visible}}#map{background:#e9eff1}.leaflet-control-layers{font:14px system-ui}.leaflet-control-layers label{padding:3px}#layers .leaflet-control{float:none;margin:0 0 12px;box-shadow:none}#layerStatus{font-size:13px}.route-badge,.nav-tag{display:inline-block;white-space:nowrap;transform:translate(-50%,-50%);font:600 10px system-ui;color:#603979;background:#fffef4e8;border:1px solid #ae91bb;border-radius:3px;padding:1px 4px}.nav-tag{transform:translate(8px,-50%);color:#064462;border:0;font-weight:700}.nav-glyph{display:block;text-align:center;color:#085880;background:white;border:1px solid #075472;border-radius:3px;font:bold 15px/16px system-ui}.nav-note{font-size:12px;color:#355567}.airport-symbol{display:grid;place-items:center;width:18px;height:18px;font:bold 16px/18px system-ui;text-shadow:0 0 3px white,0 0 2px white}body{--teal:#126a69}header{background:linear-gradient(105deg,#103543,#105958);border-bottom:3px solid #62c6ab;letter-spacing:.02em}header small{margin-left:.6em;color:#d4ede9}main{grid-template-columns:minmax(0,1fr) clamp(310px,28vw,390px)}aside{background:#f5f8f8;padding:16px;border-left:1px solid #d4dfe0}aside>h2{margin:0 0 12px;font-size:20px}#layers{display:grid;gap:8px}#layers details,.weather{border:1px solid #d2dfe0;background:white;border-radius:12px;overflow:hidden}summary{cursor:pointer;padding:10px 14px;font-size:14px;font-weight:700;color:#135654;background:#edf6f4}summary::marker{color:#38897e}#layers .leaflet-control{margin:0;padding:4px 10px 7px;border:0;background:white}#layers label{padding:4px 2px;cursor:pointer}input{accent-color:var(--teal)}.weather{padding:14px;margin-top:14px}.weather label{font-weight:650}.weather select{margin-top:6px;border:1px solid #bdd1d1;border-radius:7px;background:white}.weather h2{font-size:14px;margin-bottom:5px}.weather pre{margin:0;background:#f2f6f6;font-size:13px}#layerStatus:empty{display:none}#charts:not(:empty){margin-top:12px}@media(max-width:700px){aside{border:0}header{padding:10px 16px}}.wind-card{margin:10px 0;padding:14px 16px;color:#eefbff;background:linear-gradient(120deg,#103246,#154e5b);border-radius:12px}.wind-head,.wind-selects{display:flex;align-items:center;justify-content:space-between;gap:8px}.wind-head h2{margin:0;font-size:17px}.wind-switch{position:relative;display:grid;cursor:pointer}.wind-switch input{position:absolute;opacity:0}.wind-switch span{width:40px;height:24px;border-radius:20px;background:#637e88;padding:3px}.wind-switch span:after{content:'';display:block;width:18px;height:18px;background:white;border-radius:50%}.wind-switch input:checked+span{background:#128975}.wind-switch input:checked+span:after{transform:translateX(16px)}.wind-switch input:focus-visible+span{outline:2px solid white}.wind-selects{margin:14px 0}.wind-selects label{flex:1;min-width:0;font-size:12px}.wind-selects select{padding:7px 3px;margin-top:4px;border:0;border-radius:5px}.wind-key span,.wind-card small,.wind-card p{font-size:12px}.wind-key div{height:5px;margin:5px 0;border-radius:4px;background:linear-gradient(to right,#357ac0,#008d80,#b28514,#d26125,#a63478)}.wind-key small{display:flex;justify-content:space-between}.wind-card p{margin:6px 0}.wind-canvas{position:absolute;pointer-events:none;z-index:408;inset:0}.leaflet-zoom-anim .wind-canvas{visibility:hidden}.wind-levels{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}.wind-levels label{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1px 6px;border:1px solid #73939b;border-radius:7px;padding:5px 7px;cursor:pointer}.wind-levels label:has(:checked){background:#255a65;border-color:#b5d6cf}.wind-levels small,.wind-levels i{grid-column:2}.wind-levels i{height:4px;margin:3px 0;border-radius:2px}.wind-levels input{margin:0}.wind-selects select{width:100%}header{height:auto;padding:12px 20px}main{min-height:0}#map{min-height:0}#stationPanel{background:white;padding:14px;border:1px solid #cadbdc;border-radius:12px}#wind-fields small{color:white}h1{font-size:22px}#layers label{font-weight:400}footer{padding:6px 15px}@media(max-width:700px){#map{height:52dvh}}</style>
+<header><strong>FlyNepal</strong><span>Nepal aviation map</span></header><main><div id="map" aria-label="Map of Nepal airports"></div><aside><h2>Map layers</h2><div id="layers"></div><section class="wind-card"><div class="wind-head"><h2>Upper winds · Wind Barb</h2><label class="wind-switch"><input id="wind-on" type="checkbox" aria-label="Show upper winds"><span></span></label></div><div id="wind-fields" hidden><div class="wind-levels" id="wind-levels"></div><div class="wind-selects"><label>Time mode<select id="wind-mode"><option value="live">Follow current hour</option><option value="manual">Choose a time</option></select></label><label>Forecast time · UTC<select id="wind-hour"></select></label></div><small>Colour ramps span 0–80+ kt. Select levels to compare.</small><p>Valid for <strong id="wind-valid"></strong></p><p>Last retrieved <span id="wind-fetched">—</span></p><small>Half barb 5 · full barb 10 · pennant 50 kt</small><p id="wind-status" role="status"></p><small>GFS · Open-Meteo · 2° display grid</small></div></section><section id="stationPanel"><label for="airport">Airport</label><select id="airport"></select><h1 id="name"></h1><h2>METAR / SPECI</h2><p id="status" role="status"></p><pre id="raw" hidden></pre><button id="refresh">Refresh report</button><p><small>Observation times are UTC. Reports are shown as issued by the station.</small></p></section><p><a href="https://aviationweather.gov/data/metar/">NOAA Aviation Weather Center</a> · <a href="/sources">Data sources</a> · <a href="https://ourairports.com/countries/NP/">OurAirports</a></p></aside></main><footer>For educational purposes only.<br>Developed by: JG</footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
 const stations=STATIONS.filter(s=>!['strip','private'].includes(s[4]));
 const field=document.querySelector('#airport'),statusBox=document.querySelector('#status'),raw=document.querySelector('#raw');
-let map,request=0;
+let map,fir,request=0;
+async function data(url){const r=await fetch(url);if(!r.ok)throw Error(r.status);return r.json()}
 for(const [id,name] of stations)field.add(new Option(id+' · '+name,id));
 if(window.L){map=L.map('map').setView([28.2,84],7);const roads=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:18});
 map.createPane('provinceBase').style.zIndex=250;
 const borders=L.geoJSON(null,{pane:'provinceBase',interactive:false,style:{color:'#72888b',weight:1,fillColor:'#fafaf4',fillOpacity:1},attribution:'Survey Department of Nepal via <a href="https://www.geoboundaries.org/">geoBoundaries</a> (CC BY 3.0 IGO)'}).addTo(map);
 fetch('/provinces.json').then(r=>r.json()).then(d=>borders.addData(d)).catch(()=>{map.removeLayer(borders);roads.addTo(map)});
-// Segments are clipped to the Kathmandu FIR before publication.
-const routes=L.layerGroup().addTo(map);
-for(const [name,start,end,lat1,lon1,lat2,lon2] of AIRWAYS){
- const line=L.polyline([[lat1,lon1],[lat2,lon2]],{color:'#744693',weight:2}).addTo(routes);
- line.bindTooltip(name,{permanent:true,direction:'center',className:'route-label'}).bindPopup(name+' · '+start+' – '+end+' · October 2013');
+fir=L.geoJSON({"type":"Feature","properties":{"id":"VNSM","oceanic":"0","label_lon":"84.134033","label_lat":"28.391824","region":"APAC","division":"VATWA"},"geometry":{"type":"MultiPolygon","coordinates":[[[[80.900011,30.233336],[81.050008,30.208375],[81.233333,30.05],[81.25,30.15],[81.35,30.166667],[81.383333,30.416667],[81.481431,30.433253],[81.566667,30.383333],[81.583333,30.45],[81.625,30.441667],[82.164669,30.349936],[82.247997,30.099961],[82.514628,30.016642],[82.9979,29.683347],[83.231203,29.616689],[83.597828,29.216733],[83.91445,29.350061],[84.214411,29.250075],[84.181089,28.916772],[84.264411,28.933439],[84.447722,28.83345],[84.447722,28.766789],[84.647694,28.766794],[84.766667,28.616667],[85.214286,28.683478],[85.1643,28.383506],[85.347611,28.283517],[85.497589,28.350181],[85.880875,28.166872],[85.997531,27.950225],[86.083333,27.933333],[86.066667,28.1],[86.164169,28.216872],[86.264161,27.983561],[86.483333,27.966667],[86.5,28.05],[86.714097,28.133556],[87.214039,27.850258],[87.55,27.883333],[87.897281,27.833606],[87.997264,27.9336],[88.067594,27.89023],[88.138914,27.883606],[88.213906,27.850278],[88.030614,27.150336],[88.236408,26.850817],[88.130617,26.4504],[88.030633,26.333742],[87.88065,26.417064],[87.614019,26.367064],[87.430708,26.417058],[87.364053,26.333731],[87.080756,26.41705],[87.047422,26.550372],[86.913312,26.479366],[86.764131,26.400381],[86.297522,26.600353],[86.2142,26.567022],[86.030889,26.650344],[85.864247,26.55035],[85.730928,26.650339],[85.721203,26.816992],[85.330978,26.750325],[85.181,26.750322],[85.147669,26.833647],[85.031017,26.833644],[84.631067,27.050286],[84.614397,27.316928],[84.314436,27.366917],[84.114461,27.483572],[84.047803,27.416908],[83.881161,27.416906],[83.914489,27.333581],[83.633333,27.466667],[83.453517,27.433097],[83.336928,27.334039],[83.183333,27.45],[82.997944,27.450222],[82.747978,27.48355],[82.681317,27.683531],[82.448017,27.650197],[81.998072,27.900167],[81.931417,27.816839],[81.581461,27.983486],[81.283333,28.283333],[81.148183,28.316783],[81.066667,28.433333],[80.531594,28.650078],[80.548261,28.533422],[80.048325,28.800056],[80.031658,28.983372],[80.264956,29.250017],[80.214958,29.449997],[80.3816,29.583319],[80.348267,29.766633],[80.900011,30.233336]]]]}},{interactive:false,style:{color:'#276379',weight:2,dashArray:'7 4',fill:false},attribution:'VAT-Spy Data Project (CC BY-SA 4.0)'}).addTo(map);
+const routeGroups={};
+// Preserve gaps in multipart routes and the review flags in the supplied chart data.
+for(const f of AIRWAYS.features){
+ const r=f.properties, group=routeGroups[r.route_type] ||= L.layerGroup().addTo(map);
+ const color={'ATS Route':'#28689d','RNAV Route':'#894789','Domestic ATS Route':'#248062'}[r.route_type];
+ const detail=document.createElement('div');detail.textContent=r.route_name+' · '+r.route_type+' · '+r.points+' · '+r.length_nm+' NM'+(r.qa_flag==='REVIEW'?' · Flagged for review':'');
+ L.geoJSON(f,{style:{color,weight:2.4}}).bindTooltip(r.route_name,{permanent:true,direction:'center',className:'route-label'}).bindPopup(detail).addTo(group);
 }
 const kinds={commercial:['✈','Commercial airports','#075b85'],heliport:['Ⓗ','Heliports','#28644e'],other:['●','Other / unclassified airports','#55596c'],closed:['×','Closed airports','#6d7172']};
-const groups={}, overlays={'Airways (Data 2013) + OpenNav waypoints':routes},points=[];
+const groups={}, overlays={},points=[];
 for(const [type,[symbol,title,color]] of Object.entries(kinds)){
  const group=L.layerGroup();groups[type]=group;if(type!=='closed')group.addTo(map);
  const count=stations.filter(s=>(s[4]||'other')===type).length;
@@ -31,13 +35,13 @@ for(const [id,name,lat,lon,type='other'] of stations){
  const tip=document.createElement('span');tip.textContent=id+' · '+name+' · '+title;
  marker.bindTooltip(tip).on('click',()=>{field.value=id;report()});points.push([lat,lon]);
 }
-const fixes=L.layerGroup().addTo(routes);
+const fixes=L.layerGroup();
 fetch('/api/opennav').then(r=>r.json()).then(rows=>{
  for(const r of rows.filter(p=>p.kind==='waypoint')){
   const link=document.createElement('a');link.href=r.source_url;link.textContent=r.ident+' · OpenNav';link.target='_blank';link.rel='noopener';
   L.marker([r.latitude,r.longitude],{title:r.ident,icon:L.divIcon({className:'apt',html:'△',iconSize:[18,18]})}).bindTooltip(r.ident).bindPopup(link).addTo(fixes);
  }
-}).catch(()=>routes.removeLayer(fixes));
+}).catch(()=>{});
 const metars=L.layerGroup(),weather=L.layerGroup();
 overlays['Airport METAR / SPECI']=metars;overlays['Weather Stations']=weather;
 function wxMarker(lat,lon,title,symbol,css,group){
@@ -69,10 +73,143 @@ async function loadReports(){
 }
 map.on('overlayadd',e=>{if(e.layer===metars)loadReports()});map.on('overlayremove',e=>{if(e.layer===metars)message.textContent=''});
 setInterval(()=>{if(map.hasLayer(metars))loadReports()},300000);
-const control=L.control.layers({'Country and provinces':borders,'OpenStreetMap streets':roads},overlays,{collapsed:false}).addTo(map);
-document.querySelector('#layers').append(control.getContainer());L.control.scale({imperial:false}).addTo(map);
-map.fitBounds(points,{padding:[30,30]});map.airportGroups=groups}
+function group(name,bases,items){
+ const d=document.createElement('details'),h=document.createElement('summary');d.open=true;h.textContent=name;
+ d.append(h,L.control.layers(bases,items,{collapsed:false}).addTo(map).getContainer());document.querySelector('#layers').append(d);
+}
+group('Basemap',{'Country and provinces':borders,'OpenStreetMap streets':roads},{});
+group('Airways and navigation',{}, {...routeGroups,'OpenNav waypoints':fixes});
+group('Airspace',{}, {'Kathmandu FIR':fir});
+group('Airports',{},Object.fromEntries(Object.entries(overlays).filter(([,l])=>Object.values(groups).includes(l))));
+group('Weather stations',{}, {'Airport METAR / SPECI':metars,'Weather stations':weather});
+L.control.scale({imperial:false}).addTo(map);map.fitBounds(fir.getBounds(),{padding:[20,20]});map.airportGroups=groups}
 async function report(){const n=++request,id=field.value;document.querySelector('#name').textContent=stations.find(s=>s[0]===id)[1];raw.hidden=true;if(!/^VN[A-Z]{2}$/.test(id)){statusBox.textContent='No ICAO reporting code available.';return}statusBox.textContent='Checking for observations…';
 try{const response=await fetch('/api/metar?station='+id);if(!response.ok)throw Error();const r=await response.json();if(n!==request)return;if(!r){statusBox.textContent='No observation returned for the past 6 hours.';return}statusBox.textContent='Observed '+new Date(r.obsTime*1000).toISOString().slice(0,16).replace('T',' ')+' UTC';raw.textContent=r.rawOb;raw.hidden=false}catch{if(n===request)statusBox.textContent='Weather service unavailable. Please try again.'}}
 field.value='VNKT';field.onchange=()=>{const s=stations.find(x=>x[0]===field.value);if(map){map.airportGroups[s[4]||'other'].addTo(map);map.setView([s[2],s[3]],9)}report()};document.querySelector('#refresh').onclick=report;report();setInterval(report,300000);
+</script><script>// All selected pressure surfaces share a UTC hour. Hue and dash identify the
+// surface; saturation and line width encode speed within each surface.
+(()=>{
+ const levels=[[850,5000,218,[]],[700,10000,158,[8,3]],[500,18000,275,[4,2]],
+               [300,30000,25,[10,3]],[250,34000,183,[]],[200,39000,335,[2,2]]];
+ const byId=id=>document.getElementById(id);
+ const toggle=byId('wind-on'),fields=byId('wind-fields'),hour=byId('wind-hour'),status=byId('wind-status');
+ const selected=new Set([250]),cache=new Map(),pending=new Map(),errors=new Set();
+ const canvas=document.createElement('canvas');canvas.className='wind-canvas';canvas.setAttribute('aria-hidden','true');
+ map.getContainer().append(canvas);
+ const ctx=canvas.getContext('2d');
+ function color(h,s){const t=Math.min(s/80,1);return 'hsl('+h+' '+(52+40*t)+'% '+(61-32*t)+'%)'}
+ for(const [level,feet,hue] of levels){
+  const tile=document.createElement('label'),input=document.createElement('input'),name=document.createElement('strong'),alt=document.createElement('small'),bar=document.createElement('i');
+  input.type='checkbox';input.checked=selected.has(level);input.setAttribute('aria-label',level+' hPa');
+  name.textContent=level+' hPa';alt.textContent='≈ '+feet.toLocaleString('en-US')+' ft';
+  bar.style.background='linear-gradient(90deg,'+color(hue,0)+','+color(hue,80)+')';
+  tile.append(input,name,alt,bar);byId('wind-levels').append(tile);
+  input.onchange=()=>{if(input.checked)selected.add(level);else selected.delete(level);refresh()};
+ }
+ const mode=byId('wind-mode'),pinned=new Map(),retryAfter=new Map();
+ const utc=ms=>new Date(ms).toISOString().slice(0,16).replace('T',' ')+' UTC';
+ function hours(){
+  const current=Math.floor(Date.now()/3600000)*3600000;
+  const choices=Array.from({length:7},(_,i)=>new Date(current+i*3*3600000).toISOString().slice(0,16));
+  const target=mode.value==='manual'&&hour.value?hour.value:choices[0];
+  if(!choices.includes(target))choices.push(target);
+  const values=choices.sort();
+  if([...hour.options].map(o=>o.value).join()!==values.join()){
+   hour.replaceChildren(...values.map(v=>new Option(v.slice(8,10)+'/'+v.slice(5,7)+' · '+v.slice(11)+' UTC',v)));
+  }
+  hour.value=target;hour.disabled=mode.value==='live';
+  byId('wind-valid').textContent=target.replace('T',' ')+' UTC';
+ }
+ function valid(l){return cache.has(l)&&Date.now()-cache.get(l).at<6*3600000}
+ // Public API access can vary by hosting IP. Retain the same grid and UTC
+ // hours when the shared cache is unavailable and fetch directly from the provider.
+ function refresh(){
+  fields.hidden=!toggle.checked;canvas.hidden=!toggle.checked;
+  if(toggle.checked)for(const l of selected){
+   if(valid(l)||pending.has(l)||Date.now()<(retryAfter.get(l)||0))continue;
+   errors.delete(l);
+   const request=data('/upper-wind/'+l).catch(()=>import("/wind_grid.mjs").then(m=>m.loadWindGrid(l))).then(g=>cache.set(l,{at:g.fetched_at,g})).catch(()=>{errors.add(l);retryAfter.set(l,Date.now()+300000)}).finally(()=>{pending.delete(l);draw()});
+   pending.set(l,request);
+  }
+  draw();
+ }
+ // Interpolate Cartesian components, preserving north across the 359°/0° seam.
+ function field(g,t){
+  const nx=g.lons.length,ny=g.lats.length;
+  const values=g.cells.map(([s,d])=>{if(s[t]==null||d[t]==null)return null;const a=d[t]*Math.PI/180;return [-s[t]*Math.sin(a),-s[t]*Math.cos(a)]});
+  return (lat,lon)=>{
+   const x=(lon-g.lons[0])/2,y=(lat-g.lats[0])/2,i=Math.floor(x),j=Math.floor(y);
+   if(i<0||j<0||i+1>=nx||j+1>=ny)return null;
+   const fx=x-i,fy=y-j,idx=j*nx+i;
+   let u=0,v=0;
+   for(const [n,w] of [[idx,(1-fx)*(1-fy)],[idx+1,fx*(1-fy)],[idx+nx,(1-fx)*fy],[idx+nx+1,fx*fy]]){
+    if(!values[n])return null;u+=values[n][0]*w;v+=values[n][1]*w;
+   }
+   const s=Math.hypot(u,v);return s===0?[0,0,0]:[u/s,-v/s,s];
+  };
+ }
+ // Rotate a north-facing staff toward the wind source, opposite the flow vector.
+ function barb(x,y,[dx,dy,speed],scale,hue){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  ctx.strokeStyle=ctx.fillStyle=color(hue,speed);ctx.lineWidth=1.6;ctx.setLineDash([]);
+  let knots=Math.round(speed/5)*5;
+  ctx.beginPath();
+  if(!knots){ctx.arc(0,0,3,0,2*Math.PI);ctx.stroke();ctx.restore();return}
+  ctx.rotate(Math.atan2(-dx,dy));
+  const flags=Math.floor(knots/50),full=Math.floor(knots%50/10);
+  const length=Math.max(25,flags*7+full*4+9);
+  ctx.moveTo(0,0);ctx.lineTo(0,-length);ctx.stroke();
+  let pos=-length;
+  for(let i=0;i<flags;i++){ctx.beginPath();ctx.moveTo(0,pos);ctx.lineTo(10,pos);ctx.lineTo(0,pos+6);ctx.closePath();ctx.fill();pos+=7}
+  ctx.beginPath();
+  for(let i=0;i<full;i++){ctx.moveTo(0,pos);ctx.lineTo(10,pos-4);pos+=4}
+  if(knots%10===5){if(knots===5)pos+=4;ctx.moveTo(0,pos);ctx.lineTo(5,pos-2)}
+  ctx.stroke();ctx.restore();
+ }
+ function draw(){
+  const size=map.getSize(),ratio=Math.min(devicePixelRatio||1,2);
+  canvas.width=size.x*ratio;canvas.height=size.y*ratio;canvas.style.width=size.x+'px';canvas.style.height=size.y+'px';
+  if(!toggle.checked)return;
+  const active=levels.filter(([l])=>selected.has(l));
+  const polygons=fir.toGeoJSON().features.flatMap(f=>f.geometry.type==='MultiPolygon'?f.geometry.coordinates:[f.geometry.coordinates]);
+  const notes=[],stamps=[];
+  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.save();ctx.beginPath();
+  for(const poly of polygons)for(const ring of poly){ring.forEach(([lon,lat],i)=>{const p=map.latLngToContainerPoint([lat,lon]);if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y)});ctx.closePath()}
+  ctx.clip('evenodd');
+  for(const [level,,hue] of active){
+   let entry=cache.get(level);
+   if(mode.value==='manual'){
+    if(entry?.g.times.includes(hour.value))pinned.set(level,entry);
+    else if(pinned.get(level)?.g.times.includes(hour.value))entry=pinned.get(level);
+   }
+   if(pending.has(level))notes.push(level+' hPa updating');
+   if(errors.has(level))notes.push(level+' hPa update failed · retrying');
+   if(!entry)continue;
+   const g=entry.g,t=g.times.indexOf(hour.value);
+   if(t<0){notes.push(level+' hPa no data for this hour');continue}
+   stamps.push([level,utc(entry.at)]);
+   // Scale in screen pixels with bounds so arrows never overwhelm airport detail.
+   const zoomScale=Math.max(0.76,Math.min(1.45,1+(map.getZoom()-6)*0.09));
+   const sample=field(g,t),step=Math.round((61+Math.max(0,active.length-1)*8)*zoomScale);
+   const offset=levels.findIndex(l=>l[0]===level)*step/6;
+   for(let y=offset%step;y<size.y+30;y+=step)for(let x=(offset*3)%step;x<size.x+30;x+=step){
+    const point=map.containerPointToLatLng([x,y]),wind=sample(point.lat,point.lng);
+    if(wind)barb(x,y,wind,zoomScale,hue);
+   }
+  }
+  ctx.restore();
+  const dates=new Set(stamps.map(([,date])=>date));
+  byId('wind-fetched').textContent=dates.size===1?stamps[0][1]:stamps.map(([l,d])=>l+' hPa · '+d).join(' / ')||'—';
+  status.textContent=notes.length?notes.join(' · '):active.length?'Showing '+active.length+' level(s) · Staff points toward the wind source':'Select a pressure level';
+ }
+ let frame;function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)}
+ fir.on('layeradd',schedule);map.on('moveend zoomend resize',schedule);
+ map.on('movestart',()=>{canvas.style.visibility='hidden'});map.on('moveend',()=>{canvas.style.visibility=''});
+ toggle.onchange=()=>{if(toggle.checked)hours();refresh()};hour.onchange=()=>{pinned.clear();hours();refresh()};
+ mode.onchange=()=>{pinned.clear();hours();refresh()};
+ // Background tabs may suspend timers. Catch up immediately when visible again.
+ function tick(){if(toggle.checked&&!document.hidden){hours();refresh()}}
+ setInterval(tick,60000);document.addEventListener('visibilitychange',tick);
+ hours();refresh();
+})();
 </script></html>

@@ -1,8 +1,9 @@
+import {loadWindGrid} from './wind_grid.mjs';
 import {DatabaseSync} from 'node:sqlite';
 const navigation=new DatabaseSync('nepal.sqlite',{readOnly:true});
 import {readFileSync} from 'node:fs';
 const airports=JSON.parse(readFileSync('airports.json'));
-const airways=JSON.parse(readFileSync('airways.json'));
+const airways={type:'FeatureCollection',features:navigation.prepare('SELECT properties,geometry FROM airway_route ORDER BY name').all().map(r=>({type:'Feature',properties:JSON.parse(r.properties),geometry:JSON.parse(r.geometry)}))};
 const ids=airports.map(a=>a[0]);
 const embed=data=>JSON.stringify(data).replaceAll('<','\\u003c');
 const html=readFileSync('index.html','utf8').replace('STATIONS',()=>embed(airports)).replace('AIRWAYS',()=>embed(airways));
@@ -10,6 +11,13 @@ const html=readFileSync('index.html','utf8').replace('STATIONS',()=>embed(airpor
 const cache=new Map();
 export default {async fetch(request){
  const url=new URL(request.url);
+ if(url.pathname==='/wind_grid.mjs')return new Response(readFileSync('wind_grid.mjs'),{headers:{'Content-Type':'text/javascript'}});
+ const wind=url.pathname.match(/^\/upper-wind\/(850|700|500|300|250|200)$/);
+ if(wind){
+  const key=wind[0];let entry=cache.get(key);
+  if(!entry||Date.now()-entry.time>=21600000){entry={time:Date.now(),promise:loadWindGrid(Number(wind[1]))};cache.set(key,entry)}
+  try{return Response.json(await entry.promise)}catch{cache.delete(key);return new Response('Weather service unavailable',{status:503})}
+ }
  if(url.pathname==='/')return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8'}});
  if(url.pathname==='/provinces.json')return new Response(readFileSync('provinces.json'),{headers:{'Content-Type':'application/geo+json','Cache-Control':'public, max-age=86400'}});
  if(url.pathname==='/api/opennav')return Response.json(navigation.prepare('SELECT * FROM navigation_point ORDER BY kind,ident').all());
