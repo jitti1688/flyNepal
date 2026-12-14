@@ -214,11 +214,25 @@ field.value='VNKT';field.onchange=()=>{const s=stations.find(x=>x[0]===field.val
   hour.value=target;hour.disabled=mode.value==='live';
   byId('wind-valid').textContent=target.replace('T',' ')+' UTC';
  }
- function valid(l){return cache.has(l)&&Date.now()-cache.get(l).at<6*3600000}
- // Public API access can vary by hosting IP. Retain the same grid and UTC
- // hours when the shared cache is unavailable and fetch directly from the provider.
- async function browserGrid(level){
-  return (await import('/wind_grid.mjs')).loadWindGrid(level);
+ // Reuse a forecast only when it contains the requested UTC hour.
+ function restoreGrid(level){
+  try{
+   const g=JSON.parse(localStorage.getItem('fly-wind-v2-'+level));
+   if(g?.times.includes(hour.value))cache.set(level,{g,at:g.fetched_at});
+  }catch{}
+ }
+ function valid(level){
+  const entry=cache.get(level);
+  return entry?.g.times.includes(hour.value)&&Date.now()<entry.until;
+ }
+ async function loadLevel(level){
+  const response=await fetch('/upper-wind/'+level,{signal:AbortSignal.timeout(16000)});
+  if(!response.ok)throw Error(response.status);
+  const g=await response.json();
+  if(!g.times.length||g.cells.length!==g.lats.length*g.lons.length)throw Error('Incomplete wind data');
+  const until=g.backup?Date.now()+600000:Math.min(Date.now()+21600000,g.fetched_at+21600000);
+  cache.set(level,{at:g.fetched_at,g,until});
+  try{localStorage.setItem('fly-wind-v2-'+level,JSON.stringify(g))}catch{}
  }
  // Keep the shared high-resolution Nepal grid. One multi-level request per
  // batch supplies surrounding winds. Reuse points as the viewport moves.
@@ -253,7 +267,12 @@ field.value='VNKT';field.onchange=()=>{const s=stations.find(x=>x[0]===field.val
   controller?.abort();
   if(!toggle.checked||!selected.size||document.hidden)return;
   const b=map.getBounds();
-  if(b.getSouth()>=24&&b.getNorth()<32&&b.getWest()>=78&&b.getEast()<90){
+  const covered=[...selected].every(level=>{
+   const grid=cache.get(level)?.g;
+   return grid?.times.includes(hour.value)&&b.getSouth()>=grid.lats[0]&&b.getNorth()<grid.lats.at(-1)
+    &&b.getWest()>=grid.lons[0]&&b.getEast()<grid.lons.at(-1);
+  });
+  if(covered||pending.size){
    outerStatus='';return;
   }
   if(Date.now()<backoff)return;
@@ -312,18 +331,17 @@ field.value='VNKT';field.onchange=()=>{const s=stations.find(x=>x[0]===field.val
  }
  map.on('moveend resize',queueViewport);
  function refresh(){
-  queueViewport();
   fields.hidden=!toggle.checked;canvas.hidden=!toggle.checked;
   if(toggle.checked)for(const l of selected){
+   if(!cache.has(l))restoreGrid(l);
    if(valid(l)||pending.has(l)||Date.now()<(retryAfter.get(l)||0))continue;
    errors.delete(l);
-   const request=data('/upper-wind/'+l).catch(error=>{
-    if(outer.get(l)?.times.includes(hour.value))throw error;
-    return browserGrid(l);
-   }).then(g=>cache.set(l,{at:g.fetched_at,g})).catch(()=>{errors.add(l);retryAfter.set(l,Date.now()+300000)}).finally(()=>{pending.delete(l);draw()});
+   const request=loadLevel(l).catch(()=>{
+    errors.add(l);retryAfter.set(l,Date.now()+60000);
+   }).finally(()=>{pending.delete(l);queueViewport();draw()});
    pending.set(l,request);
   }
-  draw();
+  queueViewport();draw();
  }
  // Interpolate Cartesian components, preserving north across the 359°/0° seam.
  function field(g,t){
@@ -331,7 +349,7 @@ field.value='VNKT';field.onchange=()=>{const s=stations.find(x=>x[0]===field.val
   const values=g.cells.map(([s,d])=>{if(s[t]==null||d[t]==null)return null;const a=d[t]*Math.PI/180;return [-s[t]*Math.sin(a),-s[t]*Math.cos(a)]});
   return (lat,lon)=>{
    lon+=360*Math.round(((g.lons[0]+g.lons[nx-1])/2-lon)/360);
-   const i=Math.floor((lon-g.lons[0])/(g.lons[1]-g.lons[0]));
+   const i=g.lons.findIndex(v=>v>lon)-1;
    const j=g.lats.findIndex(v=>v>lat)-1;
    if(i<0||j<0||i+1>=nx||j+1>=ny)return null;
    const x=i+(lon-g.lons[i])/(g.lons[i+1]-g.lons[i]);
@@ -339,7 +357,7 @@ field.value='VNKT';field.onchange=()=>{const s=stations.find(x=>x[0]===field.val
    const fx=x-i,fy=y-j,idx=j*nx+i;
    let u=0,v=0;
    for(const [n,w] of [[idx,(1-fx)*(1-fy)],[idx+1,fx*(1-fy)],[idx+nx,(1-fx)*fy],[idx+nx+1,fx*fy]]){
-    if(!values[n])return null;u+=values[n][0]*w;v+=values[n][1]*w;
+    if(!w)continue;if(!values[n])return null;u+=values[n][0]*w;v+=values[n][1]*w;
    }
    const s=Math.hypot(u,v);return s===0?[0,0,0]:[u/s,-v/s,s];
   };
@@ -368,6 +386,7 @@ field.value='VNKT';field.onchange=()=>{const s=stations.find(x=>x[0]===field.val
   if(!toggle.checked)return;
   const active=levels.filter(([l])=>selected.has(l));
   const notes=[],stamps=[];
+  let backup=false;
   ctx.setTransform(ratio,0,0,ratio,0,0);ctx.save();
   for(const [level,,hue] of active){
    let entry=cache.get(level);
@@ -381,6 +400,7 @@ field.value='VNKT';field.onchange=()=>{const s=stations.find(x=>x[0]===field.val
    const localTime=entry?.g.times.indexOf(hour.value)??-1;
    const outerTime=regional?.times.indexOf(hour.value)??-1;
    const local=localTime>=0?field(entry.g,localTime):null;
+   if(local&&(entry.g.backup||errors.has(level)||Date.now()-entry.at>21600000))backup=true;
    const surrounding=outerTime>=0?field(regional,outerTime):null;
    if(!local&&!surrounding){
     if(errors.has(level)||entry)notes.push(level+' hPa unavailable for this hour · Retrying');
@@ -401,6 +421,7 @@ field.value='VNKT';field.onchange=()=>{const s=stations.find(x=>x[0]===field.val
   ctx.restore();
   const dates=new Set(stamps.map(([,date])=>date));
   byId('wind-fetched').textContent=dates.size===1?stamps[0][1]:stamps.map(([l,d])=>l+' hPa · '+d).join(' / ')||'—';
+  if(backup)notes.push('Using cached GFS forecast for the selected hour');
   if(active.length&&outerStatus)notes.push(outerStatus);
   status.textContent=notes.length?notes.join(' · '):active.length?'Showing '+active.length+' levels · Staff points toward the wind source':'Select a pressure level';
  }

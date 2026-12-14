@@ -123,8 +123,22 @@ def handle(h):
 
 if __name__=='__main__':
     from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+    import upper_wind
     class Local(BaseHTTPRequestHandler):
         def do_GET(self):
+            wind = re.fullmatch(r'/upper-wind/(850|700|500|300|250|200)', self.path)
+            if wind and self.command == 'GET':
+                try:
+                    body = upper_wind.grid(int(wind[1]))
+                except (ValueError, OSError, KeyError):
+                    self.send_error(503)
+                    return
+                self.send_response(200)
+                self.send_header('Content-Type','application/json')
+                self.send_header('Content-Length',str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
             if not handle(self):self.send_error(404)
         do_POST=do_GET
         def log_message(self,*args):pass

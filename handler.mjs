@@ -1,4 +1,3 @@
-import {loadWindGrid} from './wind_grid.mjs';
 import {DatabaseSync} from 'node:sqlite';
 const navigation=new DatabaseSync('nepal.sqlite',{readOnly:true});
 import {readFileSync} from 'node:fs';
@@ -14,9 +13,8 @@ export default {async fetch(request){
  if(url.pathname==='/wind_grid.mjs')return new Response(readFileSync('wind_grid.mjs'),{headers:{'Content-Type':'text/javascript'}});
  const wind=url.pathname.match(/^\/upper-wind\/(850|700|500|300|250|200)$/);
  if(wind){
-  const key=wind[0];let entry=cache.get(key);
-  if(!entry||Date.now()-entry.time>=21600000){entry={time:Date.now(),promise:loadWindGrid(Number(wind[1]))};cache.set(key,entry)}
-  try{return Response.json(await entry.promise)}catch{cache.delete(key);return new Response('Weather service unavailable',{status:503})}
+  // Reuse the loopback Python service for the shared, persisted forecast grid.
+  return fetch('http://127.0.0.1:18673'+wind[0],{signal:AbortSignal.timeout(12000)});
  }
  if(url.pathname==='/')return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8'}});
  if(url.pathname==='/provinces.json')return new Response(readFileSync('provinces.json'),{headers:{'Content-Type':'application/geo+json','Cache-Control':'public, max-age=86400'}});
